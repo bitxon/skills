@@ -5,9 +5,7 @@ A catalog of skills, agents, and related AI building blocks.
 ## Skills
 
 - **[jvm-build-doctor](skills/jvm-build-doctor/SKILL.md)** — Diagnoses and resolves Maven and Gradle build failures: dependency resolution, version conflicts, compilation errors, plugin failures, and JVM/toolchain mismatches
-- **[jvm-ktor-scaffold](skills/jvm-ktor-scaffold/SKILL.md)** — Scaffolds a new Kotlin Ktor microservice or REST API project using start.ktor.io
-- **[jvm-quarkus-scaffold](skills/jvm-quarkus-scaffold/SKILL.md)** — Scaffolds a new Java or Kotlin Quarkus microservice or REST API project using code.quarkus.io
-- **[jvm-spring-scaffold](skills/jvm-spring-scaffold/SKILL.md)** — Scaffolds a new Kotlin or Java Spring Boot microservice or REST API project using Spring Initializr
+- **[jvm-scaffold](skills/jvm-scaffold/SKILL.md)** — Scaffolds a new Spring Boot, Quarkus, or Ktor microservice or REST API project via the framework's official generator
 - **[rest-api-design](skills/rest-api-design/SKILL.md)** — REST API design standards: endpoint naming, HTTP methods, status codes, pagination, error responses, versioning
 
 ## Agents

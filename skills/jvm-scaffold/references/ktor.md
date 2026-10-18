@@ -1,33 +1,8 @@
----
-name: jvm-ktor-scaffold
-description: "Scaffolds a new Kotlin Ktor project. Use when the user wants to create, bootstrap, initialize, or start a Ktor project, microservice, REST API, or Kotlin backend service — including vague requests like 'set up a Ktor app', 'create a Ktor project', 'start a new Ktor service', or 'build a Kotlin web service with Ktor'. Do NOT use if the user mentions Spring Boot, Dropwizard, Quarkus, Helidon, or Micronaut."
----
+# Ktor
 
-# Ktor Scaffold
+Generator: `https://start.ktor.io` (Kotlin only)
 
-This skill creates a working Ktor project using the `start.ktor.io` generator API, unzips it, and verifies the build compiles cleanly.
-
-## Step 1 — Determine the placement mode
-
-Decide where the project files should land **before** doing anything else. Ask if the user hasn't been clear.
-
-| Signal | Mode | Description |
-|---|---|---|
-| "in the current folder", "here", "in this directory", "as root project", or no placement cue | **root** (default) | files go directly into the current working directory |
-| "as a module", "in a subfolder", "as a subproject" | **subproject** | files go into a new subfolder named after the project |
-
-Before proceeding, check if the target directory already contains a project (look for `build.gradle.kts`, `build.gradle`, `pom.xml`, `gradlew`, or `mvnw`). If found, warn the user and ask for confirmation before continuing.
-
-## Step 2 — Determine artifact identifiers
-
-- **artifactId** — project / service name, lowercase-hyphenated (`demo-service`).
-  Derive from task context. If not determinable, ask the user.
-- **groupId** — company domain in reverse notation (`com.example`).
-  Derive only from what the user explicitly stated in the prompt (e.g. "use com.acme", "for Acme Corp", "domain is acme.com"). Do **not** infer from email addresses, session info, git config, or any other implicit source. If not explicitly provided, ask the user.
-
-`packageName` = `groupId` (reversed domain only, nothing appended).
-
-## Step 3 — Fetch start.ktor.io metadata
+## Step 4 — Fetch start.ktor.io metadata
 
 Make two requests:
 
@@ -44,9 +19,9 @@ Extract:
 
 Each item has `xmlId` (used as the plugin ID in the generate request), `name`, `group`, and `requiredFeatures`.
 
-If the fetches fail, proceed — Step 4 handles the fallback.
+If the fetches fail, proceed — Step 5 handles the fallback.
 
-## Step 4 — Determine the tech stack
+## Step 5 — Determine the tech stack
 
 Before generating anything, infer the right choices from the task context. Ask if the user hasn't been clear.
 
@@ -95,7 +70,7 @@ Before generating anything, infer the right choices from the task context. Ask i
 
 Map the task description to plugin `xmlId` values. Include required dependencies automatically (check `requiredFeatures`).
 
-After selecting plugins from the table, verify each `xmlId` exists verbatim in the features JSON fetched in Step 3. The table is a guide for intent mapping — the fetched JSON is the source of truth for spelling. If a selected `xmlId` is not found in the fetched list, flag it to the user before proceeding.
+After selecting plugins from the table, verify each `xmlId` exists verbatim in the features JSON fetched in Step 4. The table is a guide for intent mapping — the fetched JSON is the source of truth for spelling. If a selected `xmlId` is not found in the fetched list, flag it to the user before proceeding.
 
 | Task / technology mentioned | Plugin xmlId(s) |
 |---|---|
@@ -139,74 +114,55 @@ After selecting plugins from the table, verify each `xmlId` exists verbatim in t
 | gRPC | `org.jetbrains/kotlinx-rpc-grpc` |
 | Rate limiting | `io.github.flaxoos/server-rate-limiting` |
 
-## Step 5 — Build the curl command and download
+## Step 6 — Download and unzip
 
-The API accepts a JSON POST body. The response is a zip file with **no wrapping folder** — files unzip directly into the current directory.
+The API accepts a JSON POST body. The response is a zip file with **no wrapping folder** — files unzip directly into the target directory.
 
-Translate artifact identifiers from Step 2 to Ktor API fields:
+Translate artifact identifiers from Step 3 to Ktor API fields:
 - `artifactId` → `project_name`
 - `groupId` (`com.example`) → `company_website` (reversed: `example.com`)
 
 ```bash
-PROJECT_NAME="demo-service"       # artifactId from Step 2
+ARTIFACT_ID="demo-service"        # from Step 3
 KTOR_VERSION="3.4.2"
 KOTLIN_VERSION="2.3.20"
 ENGINE="NETTY"                    # NETTY | JETTY | CIO | TOMCAT
 BUILD_SYSTEM="GRADLE_KTS"         # GRADLE_KTS | MAVEN | AMPER
 CONFIG_OPTION="YAML"              # YAML | HOCON | CODE
-COMPANY_WEBSITE="example.com"     # groupId reversed from Step 2
-# Features: space-separated list of xmlId values to include in the JSON array
+COMPANY_WEBSITE="example.com"     # groupId reversed from Step 3
+# Features: comma-separated list of quoted xmlId values to include in the JSON array
 FEATURES='"io.ktor/server-content-negotiation","io.ktor/server-kotlinx-serialization","io.ktor/server-cors"'
 
 curl -s "https://start.ktor.io/project/generate" \
   -X POST \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
-  -d "{\"settings\":{\"project_name\":\"${PROJECT_NAME}\",\"company_website\":\"${COMPANY_WEBSITE}\",\"ktor_version\":\"${KTOR_VERSION}\",\"kotlin_version\":\"${KOTLIN_VERSION}\",\"build_system\":\"${BUILD_SYSTEM}\",\"build_system_args\":null,\"engine\":\"${ENGINE}\"},\"features\":[${FEATURES}],\"configurationOption\":\"${CONFIG_OPTION}\",\"addDefaultRoutes\":true,\"addWrapper\":true}" \
-  -o "${PROJECT_NAME}.zip"
+  -d "{\"settings\":{\"project_name\":\"${ARTIFACT_ID}\",\"company_website\":\"${COMPANY_WEBSITE}\",\"ktor_version\":\"${KTOR_VERSION}\",\"kotlin_version\":\"${KOTLIN_VERSION}\",\"build_system\":\"${BUILD_SYSTEM}\",\"build_system_args\":null,\"engine\":\"${ENGINE}\"},\"features\":[${FEATURES}],\"configurationOption\":\"${CONFIG_OPTION}\",\"addDefaultRoutes\":true,\"addWrapper\":true}" \
+  -o "${ARTIFACT_ID}.zip"
 ```
 
-Verify the download succeeded: `file "${PROJECT_NAME}.zip"` — it should report a Zip archive.
+Verify the download succeeded: `file "${ARTIFACT_ID}.zip"` — it should report a Zip archive.
 If `file` reports HTML or ASCII text, print the content — the API returned an error. Fix the parameters and retry.
-
-## Step 6 — Unzip
 
 The zip has **no wrapping folder**, so the extraction target must be set up beforehand.
 
 **Root mode** — extract directly into the current directory:
 ```bash
-unzip -q "${PROJECT_NAME}.zip"
-rm "${PROJECT_NAME}.zip"
+unzip -q "${ARTIFACT_ID}.zip"
+rm "${ARTIFACT_ID}.zip"
 ls -la .
 ```
 
 **Subproject mode** — create the subfolder first, then extract into it:
 ```bash
-mkdir -p "${PROJECT_NAME}"
-unzip -q "${PROJECT_NAME}.zip" -d "${PROJECT_NAME}"
-rm "${PROJECT_NAME}.zip"
-ls -la "${PROJECT_NAME}"
+mkdir -p "${ARTIFACT_ID}"
+unzip -q "${ARTIFACT_ID}.zip" -d "${ARTIFACT_ID}"
+rm "${ARTIFACT_ID}.zip"
+ls -la "${ARTIFACT_ID}"
 ```
 
-## Step 7 — Build and verify
+## How to run
 
-**Subproject mode** — use a subshell so the working directory is not changed for subsequent commands:
-- Gradle: `(cd "${PROJECT_NAME}" && chmod +x gradlew && ./gradlew build --no-daemon -x test 2>&1 | tail -30)`
-- Maven: `(cd "${PROJECT_NAME}" && chmod +x mvnw && ./mvnw verify -DskipTests --no-transfer-progress 2>&1 | tail -30)`
+`./gradlew run` (Gradle) or `./mvnw ktor:run` (Maven)
 
-**Root mode** — run directly from the current directory:
-- Gradle: `chmod +x gradlew && ./gradlew build --no-daemon -x test 2>&1 | tail -30`
-- Maven: `chmod +x mvnw && ./mvnw verify -DskipTests --no-transfer-progress 2>&1 | tail -30`
-
-A successful build ends with `BUILD SUCCESSFUL` (Gradle) or `BUILD SUCCESS` (Maven). If the build fails, diagnose from the output.
-
-## Step 8 — Tell the user what was created
-
-After a clean build, report in short form:
-- Project location (absolute path)
-- Ktor version, Kotlin version, build system, and engine used
-- Plugins included
-- groupId, artifactId, and generated package used
-- How to run: `./gradlew run` (Gradle) or `./mvnw ktor:run` (Maven)
-- Configuration format (YAML / HOCON / Code)
-- If metadata was unavailable and the user provided versions, note that those were used as-is without validation.
+Also report the engine and configuration format (YAML / HOCON / Code) used.
