@@ -1,0 +1,13 @@
+{
+  "name": "ai-agents-kit",
+  "owner": {
+    "name": "Nikita Karpuk"
+  },
+  "plugins": [
+    {
+      "name": "ai-agents-kit",
+      "source": "./",
+      "description": "Catalog of skills, agents, and related AI building blocks"
+    }
+  ]
+}

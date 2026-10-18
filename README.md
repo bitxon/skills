@@ -2,6 +2,24 @@
 
 A catalog of skills, agents, and related AI building blocks.
 
+## Install
+
+Claude Code (from GitHub):
+
+```
+/plugin marketplace add bitxon/ai-agents-kit
+/plugin install ai-agents-kit@ai-agents-kit
+```
+
+Claude Code (from a local clone; edits are picked up in new sessions):
+
+```
+/plugin marketplace add ~/path/to/ai-agents-kit
+/plugin install ai-agents-kit@ai-agents-kit
+```
+
+Skills are namespaced, e.g. `ai-agents-kit:jvm-scaffold`.
+
 ## Skills
 
 - **[jvm-build-doctor](skills/jvm-build-doctor/SKILL.md)** — Diagnoses and resolves Maven and Gradle build failures: dependency resolution, version conflicts, compilation errors, plugin failures, and JVM/toolchain mismatches
