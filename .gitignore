@@ -1,6 +1,7 @@
 # Claude artifacts
 CLAUDE.local.md
 .claude/settings.local.json
+.claude/agent-memory-local/
 **/evals/
 **/*.skill
 **/*-workspace/
