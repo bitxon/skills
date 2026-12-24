@@ -58,6 +58,7 @@ Nested paths express ownership, not identity. Use the full path (`/orders/{order
 - **Path segment** uses **kebab-case** and **plural nouns**: `/api/v1/orders`, `/api/v1/gift-cards`
 - **Path parameter** uses **camelCase**: `/api/v1/orders/{orderId}`, `/api/v1/gift-cards/{cardId}`
 - **Action** uses **kebab-case**: `POST /api/v1/orders:search`, `POST /api/v1/orders/{id}:reset-tracker` — the colon distinguishes a verb from a sub-resource path segment
+  - If the framework uses `:` for path parameters, escape the action's colon in the route, e.g. Express 4 and 5: `"/:orderId\\:repeat"`
 - **Query parameter** uses **camelCase**: `?pageSize=20&sortOrder=desc&createdAfter=2024-01-01`
 - **JSON body field** (request and response) uses **camelCase**: `{ "orderId": "123", "createdAt": "..." }`
   - **Be self-descriptive** — spell out words unless the abbreviation is more universally recognized than the full term. `quantity` not `qty`, `message` not `msg`, `employeeId` not `empId`. Acceptable: universally known shorthands (`id`, `ssn`, `iban`, `pin`) or domain-standard abbreviations (`npi` in healthcare).
