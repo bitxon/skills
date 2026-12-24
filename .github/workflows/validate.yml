@@ -13,5 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - run: npx -y @anthropic-ai/claude-code@2.1.353 plugin validate . --strict
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Validate plugin
+        run: npx -y @anthropic-ai/claude-code@2.1.353 plugin validate . --strict
