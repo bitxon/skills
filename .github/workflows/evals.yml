@@ -1,5 +1,5 @@
 name: Evals
-run-name: Evals ${{ inputs.skill }} ${{ inputs.model }}
+run-name: Evals | ${{ inputs.skill }} | ${{ inputs.model }}
 
 on:
   workflow_dispatch:
