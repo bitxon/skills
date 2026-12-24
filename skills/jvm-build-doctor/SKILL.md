@@ -26,7 +26,7 @@ When a user shares a build error, diagnose the likely cause and recommend a reso
 Start with an exact lookup on Maven Central (see [Hints › Maven Central Lookups](#maven-central-lookups)) to confirm whether the artifact and version exist.
 
 **If the artifact doesn't exist at that groupId/artifactId** — don't shotgun WebFetch calls. Do one targeted WebSearch for the groupId + artifactId together. Common causes:
-- GroupId was renamed (e.g. `tools.jackson` → `com.fasterxml.jackson.core`)
+- GroupId was renamed (e.g. Jackson 3: `com.fasterxml.jackson.core` → `tools.jackson.core`, except `jackson-annotations`, which keeps the old groupId)
 - ArtifactId was renamed (e.g. `org.testcontainers:postgresql` → `org.testcontainers:testcontainers-postgresql`)
 - Extra or missing segment in groupId
 - Typo in artifactId
