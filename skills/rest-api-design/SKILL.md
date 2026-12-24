@@ -92,7 +92,8 @@ POST /api/v1/orders:batch-delete    # Delete multiple orders
 Notes:
 - Use `POST` for all batch operations: `DELETE` does not support a request body, and passing arrays of IDs via query params hits URL length limits. Using `POST` uniformly for all batch actions keeps the interface consistent and avoids mixing methods for the same pattern.
 - One endpoint per action — avoid a generic multipurpose endpoint (e.g., `POST /api/v1/orders:batch`) that accepts a mixed array of create/update/delete operations.
-- Always return `200` with per-item results in `data` — not `201` or `204` — because individual items may succeed or fail independently. Each item must include an identifier (`id` or array `index`), a `status` (`SUCCESS` or `FAILED`), and on failure an `error` with `code` and `message`.
+- Batch processed → `207` with per-item results in `data`, even if some or all items failed. Each item must include an identifier (`id` or array `index`), a `status` (`SUCCESS` or `FAILED`), and on failure an `error` with `code` and `message`.
+- Whole request rejected → regular `4xx`/`5xx` with a top-level `error` (e.g., broken JSON → `400`, no token → `401`, too many items → `422`).
 
 ---
 
@@ -106,6 +107,7 @@ Notes:
 | 201 Created               | New resource created                                                                                         |
 | 202 Accepted              | Request accepted but processing deferred; return `Location` header pointing to a status endpoint for polling |
 | 204 No Content            | Successful request with no response body                                                                     |
+| 207 Multi-Status          | Batch processed; check the `status` of each item in `data` (see Bulk Operations)                             |
 | 400 Bad Request           | Request cannot be parsed (e.g., broken JSON syntax, unsupported `Content-Type`)                              |
 | 401 Unauthorized          | Not Authenticated (e.g., no token, expired JWT)                                                              |
 | 403 Forbidden             | Authenticated but not Authorized (e.g., user lacks role, permission, or scope)                               |
