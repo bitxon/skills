@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run evals
+        shell: bash # enables pipefail, so a failed eval still fails the job
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           SKILL: ${{ inputs.skill }}
@@ -37,15 +38,15 @@ jobs:
           --tag "$SKILL" --runs "$RUNS" --ablation none
           --model claude-sonnet-5-6 --threshold 0.8 --max-cost-usd 5
           -j 4 --trust-plugin --no-publish --output-dir eval-results
+          2>&1 | tee evals.log
       - name: Show scores on the run page
-        if: ${{ !cancelled() && hashFiles('eval-results/aggregate-result.json') != '' }}
+        if: ${{ !cancelled() }}
         run: |
-          jq -r '
-            "| Case | Score | Failed checks |", "|---|---|---|",
-            (.cases[] | [.arms.with[].graders[]? | select(.passed == false) | .name] as $failed
-              | "| \(.name) | \(.aggregates.score * 100 | round / 100) | \($failed | unique | join(", ")) |"),
-            "", "Estimated usage at list price: $\(.costUsd * 100 | round / 100)"
-          ' eval-results/aggregate-result.json >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '```'
+            sed -n '/^CASE /,/case(s)/p' evals.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload HTML report
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
