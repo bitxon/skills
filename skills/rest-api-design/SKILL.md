@@ -191,13 +191,13 @@ Notes:
 
 ## Query Parameters
 
-- **Filtering**: `?status=ACTIVE&role=ADMIN`
+- **Filtering**: `?createdAfter=2024-01-01&status=ACTIVE,PENDING` (comma = any of, `&` = AND)
 - **Sorting**: `?sort=createdAt` (default order is `asc`), `?sort=status:desc,createdAt:asc` for multi-field with an explicit direction
 - **Pagination**: `?cursor=abc123&limit=20`, `?offset=40&limit=20`, `?page=2&limit=20` (see Pagination)
 - **Limiting output size**: `?limit=20` controls how many results are returned
 - **Output shaping**: `?fields[orders]=id,status&include=items` (see Partial Responses)
 
-Prefer flat, simple query params. Use `POST :search` when queries involve complex filter types (in, like, range), arrays of values, special characters, or the query string would exceed ~1000 characters. Use `fields[]` bracket notation only when implementing sparse fieldsets (see Partial Responses).
+Prefer flat, simple query params on `GET`, including short lists and ranges. Use `POST :search` when filters need OR across fields, nested conditions, or pattern matching (like), or when the query string could exceed ~1000 characters (e.g., a long list of IDs). Use `fields[]` bracket notation only when implementing sparse fieldsets (see Partial Responses).
 
 ## Pagination
 
