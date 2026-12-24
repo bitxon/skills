@@ -1,5 +1,6 @@
 {
   "name": "all-skills",
+  "version": "0.1.0",
   "description": "A collection of AI agent skills for software development",
   "author": {
     "name": "Nikita Karpuk"

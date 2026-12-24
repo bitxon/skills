@@ -1,5 +1,6 @@
 {
   "name": "bitxon",
+  "description": "AI agent skills for software development",
   "owner": {
     "name": "Nikita Karpuk"
   },
