@@ -1,13 +1,13 @@
 {
-  "name": "ai-agents-kit",
+  "name": "bitxon",
   "owner": {
     "name": "Nikita Karpuk"
   },
   "plugins": [
     {
-      "name": "ai-agents-kit",
+      "name": "all-skills",
       "source": "./",
-      "description": "Catalog of skills, agents, and related AI building blocks"
+      "description": "A collection of AI agent skills for software development"
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
-  "name": "ai-agents-kit",
-  "description": "Catalog of skills, agents, and related AI building blocks",
+  "name": "all-skills",
+  "description": "A collection of AI agent skills for software development",
   "author": {
     "name": "Nikita Karpuk"
   },
-  "homepage": "https://github.com/bitxon/ai-agents-kit",
-  "repository": "https://github.com/bitxon/ai-agents-kit",
+  "homepage": "https://github.com/bitxon/skills",
+  "repository": "https://github.com/bitxon/skills",
   "license": "MIT"
 }
