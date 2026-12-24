@@ -1,6 +1,6 @@
 ---
 name: rest-api-design
-description: "REST API rules that differ from common defaults: paths, actions, status codes, error bodies, JSON field names, pagination, versioning. MUST be loaded before designing, adding, changing, or reviewing any HTTP endpoint, route, or controller. Not for calling existing APIs."
+description: "REST API rules that differ from common defaults: paths, actions, status codes, error bodies, JSON field names, pagination, versioning. MUST be loaded before designing, adding, changing, or reviewing the contract of any HTTP endpoint, route, or controller (path, method, parameters, status codes, response body). Not for calling existing APIs or fixing bugs inside a handler."
 ---
 
 # REST API Design Standard
