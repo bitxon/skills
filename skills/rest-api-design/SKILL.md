@@ -223,8 +223,8 @@ Prefer flat, simple query params on `GET`, including short lists and ranges. Use
 | Infinite scroll or feed        | Cursor      | New items shift offsets causing skips/duplicates     |
 | Large dataset (> 100k rows)    | Cursor      | Offset scans degrade at depth; keyset stays constant |
 | Frequently updated data        | Cursor      | Inserts/deletes shift offsets unpredictably          |
-| Need to jump to arbitrary page | Offset      | Cursor-based only supports sequential traversal      |
-| Page must stay consistent      | Page        | Users navigate by page number; total count matters   |
+| Need to jump to any position   | Offset      | Cursor-based only supports sequential traversal      |
+| Numbered pages in the UI       | Page        | Small, bounded dataset; total page count matters     |
 
 **Priority**: Cursor > Offset > Page
 - Cursor-based - The only style that stays performant at scale and handles data mutations correctly. Offset-based is hard to retrofit to cursor later.
