@@ -48,7 +48,7 @@ jobs:
           MODEL: ${{ inputs.model }}
           RUNS: ${{ inputs.runs }}
           ABLATION: ${{ inputs.compare && 'with-without' || 'none' }}
-          MAX_COST_USD: ${{ inputs.compare && '10' || '5' }}
+          MAX_COST_USD: ${{ inputs.compare && '15' || '8' }}
         run: >
           npx -y @anthropic-ai/claude-code@2.1.353 plugin eval .
           --tag "$SKILL"
