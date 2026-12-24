@@ -64,8 +64,16 @@ jobs:
           2>&1 | tee evals.log
       - name: Show scores on the run page
         if: ${{ !cancelled() }}
+        env:
+          SKILL: ${{ inputs.skill }}
+          MODEL: ${{ inputs.model }}
+          RUNS: ${{ inputs.runs }}
         run: |
           {
+            echo "- **Skill:** $SKILL"
+            echo "- **Model:** $MODEL"
+            echo "- **Runs per case:** $RUNS"
+            echo
             echo '```'
             sed -n '/^CASE /,/case(s)/p' evals.log
             echo '```'
