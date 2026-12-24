@@ -265,10 +265,10 @@ Prefer flat, simple query params on `GET`, including short lists and ranges. Use
 | Response Header    | When returned  | Description                          | Example                |
 |--------------------|----------------|--------------------------------------|------------------------|
 | `RateLimit-Policy` | Every response | Declares quota policies              | `"default";q=100;w=60` |
-| `RateLimit`        | Every response | Remaining quota and time until reset | `"default";r=50;t=30`  |
+| `RateLimit`        | Every response | Available quota for next `w` seconds | `"default";a=50;w=30`  |
 | `Retry-After`      | 429 and 503    | Seconds to wait before retrying      | `5`                    |
 
-- `q` — quota (max requests), `w` — window in seconds, `r` — remaining requests, `t` — seconds until reset
+- `q` — quota (max requests), `a` — available requests, `w` — window in seconds
 
 | Rate limit by | When to use              | Default limit |
 |---------------|--------------------------|---------------|
