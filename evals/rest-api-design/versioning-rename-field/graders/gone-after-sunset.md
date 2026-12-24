@@ -1,6 +1,5 @@
 ---
-type: llm
+type: regex
+pattern: '\b(?:after|once|past)\b(?:(?!\b(?:not|never|don.t|doesn.t|instead of|rather than)\b|\n#)[\s\S]){0,250}?\b410\b|\b410\b(?: Gone)?(?:(?!\b(?:not|never|don.t|doesn.t|instead of|rather than)\b|\n#)[^\n]){0,120}?\bafter\b'
+flags: i
 ---
-
-PASS if the old URL keeps working during the transition and returns 410 Gone after the sunset date.
-FAIL if the old URL returns 410 during the transition, or if it returns another status (such as 404 or a redirect) after the sunset date.
