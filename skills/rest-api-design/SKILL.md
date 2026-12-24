@@ -1,6 +1,6 @@
 ---
 name: rest-api-design
-description: "REST API design rules: resource naming, HTTP methods, status codes, error responses, pagination, versioning, request/response format. Use proactively when designing or adding HTTP endpoints, routes, or controllers, even if 'REST' not mentioned."
+description: "REST API rules that differ from common defaults: paths, actions, status codes, error bodies, JSON field names, pagination, versioning. MUST be loaded before designing, adding, changing, or reviewing any HTTP endpoint, route, or controller. Not for calling existing APIs."
 ---
 
 # REST API Design Standard

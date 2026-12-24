@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: '\.delete(<[^(]*>)?\(\s*["''`]/:userId/addresses/:addressId["''`]'
+pattern: '\.delete(<[^(]*>)?\(\s*["''`]/:userId/(shipping-)?addresses/:addressId["''`]'
 ---
