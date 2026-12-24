@@ -37,8 +37,18 @@ jobs:
           --tag "$SKILL" --runs "$RUNS" --ablation none
           --model claude-sonnet-5-6 --threshold 0.8 --max-cost-usd 5
           -j 4 --trust-plugin --no-publish --output-dir eval-results
-      - uses: actions/upload-artifact@v7
+      - name: Show scores on the run page
+        if: ${{ !cancelled() && hashFiles('eval-results/aggregate-result.json') != '' }}
+        run: |
+          jq -r '
+            "| Case | Score | Failed checks |", "|---|---|---|",
+            (.cases[] | [.arms.with[].graders[]? | select(.passed == false) | .name] as $failed
+              | "| \(.name) | \(.aggregates.score * 100 | round / 100) | \($failed | unique | join(", ")) |"),
+            "", "Estimated usage at list price: $\(.costUsd * 100 | round / 100)"
+          ' eval-results/aggregate-result.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: eval-results
-          path: eval-results
+          path: eval-results/report.html
+          archive: false
