@@ -11,13 +11,13 @@ This standard defines how REST APIs should be designed for consistency, predicta
 
 ## HTTP Method
 
-| Method | Safe | Idempotent | Request Body | Response Body | When to use                                                                         |
-|--------|------|------------|--------------|---------------|-------------------------------------------------------------------------------------|
-| GET    | Yes  | Yes        | No           | Yes           | Retrieves a resource                                                                |
-| POST   | No   | No ¹       | Yes          | Yes           | Creates a resource, triggers action                                                 |
-| PUT    | No   | Yes        | Yes          | Yes ³         | Full replace of resource (field: absent→nulled, null→nulled, array→replaced)        |
-| PATCH  | No   | No ²       | Yes          | Yes ³         | Partially updates a resource (field: absent→untouched, null→nulled, array→replaced) |
-| DELETE | No   | Yes        | No           | No            | Removes a resource                                                                  |
+| Method | Safe | Idempotent | Request Body | Response Body | When to use                                                                                        |
+|--------|------|------------|--------------|---------------|----------------------------------------------------------------------------------------------------|
+| GET    | Yes  | Yes        | No           | Yes           | Retrieves a resource                                                                               |
+| POST   | No   | No ¹       | Yes          | Yes           | Creates a resource, triggers action                                                                |
+| PUT    | No   | Yes        | Yes          | Yes ³         | Full replace of resource (field: absent→nulled, null→nulled, array→replaced)                       |
+| PATCH  | No   | No ²       | Yes          | Yes ³         | Partially updates a resource (field: absent→untouched, null→nulled, object→merged, array→replaced) |
+| DELETE | No   | Yes        | No           | No            | Removes a resource                                                                                 |
 
 - ¹ - POST can be made idempotent by accepting an `Idempotency-Key: <key>` header. The server stores the result keyed by that value and returns the cached response for any repeated request with the same key. Use for operations where duplicate execution would cause harm (e.g., payments, order submission).
 - ² - PATCH idempotent when value-based (e.g., `{"name": "Alice"}`), not idempotent when operation-based (e.g., `{"op": "increment", "field": "count"}`). Array replacement may be overridden per endpoint if granular merge is needed.
