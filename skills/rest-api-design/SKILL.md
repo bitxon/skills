@@ -244,16 +244,18 @@ Prefer flat, simple query params. Use `POST :search` when queries involve comple
 
 ## Authentication
 
-| Mechanism    | Header                                  | Protocol / Token | When to use                                                                                    |
-|--------------|-----------------------------------------|------------------|------------------------------------------------------------------------------------------------|
-| Bearer token | `Authorization: Bearer <token>`         | OAuth 2.0 + JWT  | When you have an IdP (user-facing or service-to-service with OAuth)                            |
-| API key      | `X-API-Key: <key>`                      | Shared secret    | When you don't have an IdP, or the caller can't implement OAuth                                |
-| Signature    | `X-Signature: keyId=...,sig=...,ts=...` | HMAC-SHA256      | Inbound webhooks from third parties, or when you need tamper + replay protection on top of TLS |
+| Mechanism    | Header                                            | Protocol / Token | When to use                                                                                            |
+|--------------|---------------------------------------------------|------------------|--------------------------------------------------------------------------------------------------------|
+| Bearer token | `Authorization: Bearer <token>`                   | OAuth 2.0 + JWT  | When you have an IdP (user-facing or service-to-service with OAuth)                                    |
+| API key      | `X-API-Key: <key>`                                | Shared secret    | When you don't have an IdP, or the caller can't implement OAuth                                        |
+| Signature    | `X-Signature: keyId=...,ts=...,nonce=...,sig=...` | HMAC-SHA256      | When you need tamper + replay protection on top of TLS (e.g., webhooks you send, high-risk operations) |
 
 - **JWT**: verify `iss`, `aud`, `exp`, and required scopes using the IdP's JWKS endpoint — no round-trip to the auth server needed.
 - **OAuth 2.0 flows**: use Authorization Code + PKCE for user-facing apps, Client Credentials for service-to-service.
 - **Scopes**: define per-operation (e.g., `orders:read`, `orders:write`)
-- **Signature**: secret is never transmitted — the client signs method, path, timestamp, and body hash with HMAC-SHA256; server recomputes and compares. Reject requests with a timestamp older than 5 minutes to prevent replay attacks.
+- **Signature**: secret is never transmitted — the client signs method, path, raw query string, timestamp, nonce, and body hash with HMAC-SHA256; server recomputes and compares.
+  - Reject requests with a timestamp more than 5 minutes from server time (past or future), or with a nonce already seen for that `keyId` — the timestamp alone still allows replays inside the window. Keep nonces for at least 10 minutes.
+  - For inbound third-party webhooks, verify using the provider's own signature scheme instead (e.g., `Stripe-Signature`, `X-Hub-Signature-256`).
 
 ## Rate Limiting
 
