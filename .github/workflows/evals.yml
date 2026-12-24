@@ -18,10 +18,14 @@ on:
           - claude-haiku-5-5
         default: claude-sonnet-5-6
       runs:
-        description: Runs per case (more is steadier but uses more of the plan limit)
+        description: Runs per case
         type: choice
         options: ["1", "2", "3", "4", "5"]
         default: "3"
+      compare:
+        description: Compare with and without plugin
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,14 +47,16 @@ jobs:
           SKILL: ${{ inputs.skill }}
           MODEL: ${{ inputs.model }}
           RUNS: ${{ inputs.runs }}
+          ABLATION: ${{ inputs.compare && 'with-without' || 'none' }}
+          MAX_COST_USD: ${{ inputs.compare && '10' || '5' }}
         run: >
           npx -y @anthropic-ai/claude-code@2.1.353 plugin eval .
           --tag "$SKILL"
           --model "$MODEL"
           --runs "$RUNS"
-          --ablation none
+          --ablation "$ABLATION"
           --threshold 0.8
-          --max-cost-usd 5
+          --max-cost-usd "$MAX_COST_USD"
           --concurrency 4
           --trust-plugin
           --no-publish
