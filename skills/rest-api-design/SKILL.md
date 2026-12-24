@@ -101,25 +101,26 @@ Notes:
 
 ## HTTP Status Codes
 
-| Code                      | When to use                                                                                                  |
-|---------------------------|--------------------------------------------------------------------------------------------------------------|
-| 200 OK                    | Successful request, if created → 201, if no body → 204                                                       |
-| 201 Created               | New resource created                                                                                         |
-| 202 Accepted              | Request accepted but processing deferred; return `Location` header pointing to a status endpoint for polling |
-| 204 No Content            | Successful request with no response body                                                                     |
-| 207 Multi-Status          | Batch processed; check the `status` of each item in `data` (see Bulk Operations)                             |
-| 400 Bad Request           | Request cannot be parsed (e.g., broken JSON syntax, unsupported `Content-Type`)                              |
-| 401 Unauthorized          | Not Authenticated (e.g., no token, expired JWT)                                                              |
-| 403 Forbidden             | Authenticated but not Authorized (e.g., user lacks role, permission, or scope)                               |
-| 404 Not Found             | Resource doesn't exist (e.g., `GET /orders/1234` - order not found)                                          |
-| 409 Conflict              | State conflict (e.g., duplicate unique email, optimistic lock)                                               |
-| 410 Gone                  | Resource permanently removed; use after a versioned endpoint's sunset date                                   |
-| 422 Unprocessable Entity  | Request is parseable but fails validation (e.g., negative age, missing required field)                       |
-| 429 Too Many Requests     | Rate limit exceeded; always include `Retry-After` header                                                     |
-| 500 Internal Server Error | Unexpected failure; never expose internal details to the client                                              |
-| 502 Bad Gateway           | Upstream returned an invalid or unexpected response                                                          |
-| 503 Service Unavailable   | Your service is overloaded or in maintenance; include Retry-After                                            |
-| 504 Gateway Timeout       | Upstream service did not respond in time                                                                     |
+| Code                       | When to use                                                                                                        |
+|----------------------------|--------------------------------------------------------------------------------------------------------------------|
+| 200 OK                     | Successful request, if created → 201, if no body → 204                                                             |
+| 201 Created                | New resource created                                                                                               |
+| 202 Accepted               | Request accepted but processing deferred; return `Location` header pointing to a status endpoint for polling       |
+| 204 No Content             | Successful request with no response body                                                                           |
+| 207 Multi-Status           | Batch processed; check the `status` of each item in `data` (see Bulk Operations)                                   |
+| 400 Bad Request            | Request cannot be parsed (e.g., broken JSON syntax)                                                                |
+| 401 Unauthorized           | Not Authenticated (e.g., no token, expired JWT)                                                                    |
+| 403 Forbidden              | Authenticated but not Authorized (e.g., user lacks role, permission, or scope)                                     |
+| 404 Not Found              | Resource doesn't exist (e.g., `GET /orders/{orderId}` - order not found)                                           |
+| 409 Conflict               | State conflict (e.g., duplicate unique email, optimistic lock)                                                     |
+| 410 Gone                   | Resource permanently removed; use after a versioned endpoint's sunset date                                         |
+| 415 Unsupported Media Type | `Content-Type` header is not supported (e.g., `application/xml` when only `application/json` is accepted)          |
+| 422 Unprocessable Entity   | Path, query, or body is parseable but fails validation (e.g., `?limit=abc`, non-UUID `{orderId}`, wrong JSON type) |
+| 429 Too Many Requests      | Rate limit exceeded; always include `Retry-After` header                                                           |
+| 500 Internal Server Error  | Unexpected failure; never expose internal details to the client                                                    |
+| 502 Bad Gateway            | Upstream returned an invalid or unexpected response                                                                |
+| 503 Service Unavailable    | Your service is overloaded or in maintenance; include Retry-After                                                  |
+| 504 Gateway Timeout        | Upstream service did not respond in time                                                                           |
 
 Search and list endpoints always return `200` with an empty array — never `404` — when no results match.
 
@@ -176,7 +177,7 @@ Responses may include the following top-level fields:
 Notes:
 - Use sparse fieldsets to let clients request only the fields they need, reducing payload size and over-fetching.
 - Do not add partial response support by default. Only implement when there is an explicit need for it.
-- Return `400` if the client requests a field name or `include` target that does not exist — the client is explicitly depending on that field, so failing fast prevents silent data contract bugs.
+- Return `422` if the client requests a field name or `include` target that does not exist — the client is explicitly depending on that field, so failing fast prevents silent data contract bugs.
 
 
 ## Field Format Standards
@@ -184,7 +185,7 @@ Notes:
 | Type          | Format               | Example                               |
 |---------------|----------------------|---------------------------------------|
 | ID            | UUID v7              | `"id": "019074e0-2a5b-7d1c-9f3e-..."` |
-| Date          | ISO 8601 in UTC      | `"2024-03-15"`                        |
+| Date          | ISO 8601             | `"2024-03-15"`                        |
 | Date and Time | ISO 8601 in UTC      | `"2024-03-15T14:30:00.000Z"`          |
 | Enum          | SCREAMING_SNAKE_CASE | `"status": "PENDING_REVIEW"`          |
 
@@ -265,7 +266,7 @@ Prefer flat, simple query params on `GET`, including short lists and ranges. Use
 |--------------------|----------------|--------------------------------------|------------------------|
 | `RateLimit-Policy` | Every response | Declares quota policies              | `"default";q=100;w=60` |
 | `RateLimit`        | Every response | Remaining quota and time until reset | `"default";r=50;t=30`  |
-| `Retry-After`      | 429 only       | Seconds to wait before retrying      | `5`                    |
+| `Retry-After`      | 429 and 503    | Seconds to wait before retrying      | `5`                    |
 
 - `q` — quota (max requests), `w` — window in seconds, `r` — remaining requests, `t` — seconds until reset
 
