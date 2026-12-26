@@ -22,7 +22,7 @@ on:
         description: Runs per case
         type: choice
         options: ["1", "2", "3", "4", "5"]
-        default: "3"
+        default: "1"
       compare:
         description: Compare with and without plugin
         type: boolean
